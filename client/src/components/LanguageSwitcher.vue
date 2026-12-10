@@ -103,7 +103,7 @@ const selectLanguage = (locale) => {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
   font-family: inherit;
   font-size: var(--text-base);
   color: var(--gray-700);
@@ -125,7 +125,7 @@ const selectLanguage = (locale) => {
 
 .chevron {
   color: var(--color-text-muted);
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-base) var(--ease);
   flex-shrink: 0;
 }
 

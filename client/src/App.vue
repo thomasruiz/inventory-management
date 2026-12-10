@@ -313,6 +313,11 @@ export default {
 }
 
 /* ===== Base ===== */
+/* Reserve the scrollbar gutter so routes with/without a vertical scrollbar don't shift layout */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: var(--font-sans);
   font-size: var(--text-base);

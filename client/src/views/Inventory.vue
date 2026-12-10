@@ -44,7 +44,7 @@
                 <th>{{ t('inventory.table.reorderPoint') }}</th>
                 <th>{{ t('inventory.table.unitCost') }}</th>
                 <th>{{ t('inventory.table.totalValue') }}</th>
-                <th>{{ t('inventory.table.location') }}</th>
+                <th class="nowrap">{{ t('inventory.table.location') }}</th>
                 <th>{{ t('inventory.table.status') }}</th>
               </tr>
             </thead>
@@ -62,7 +62,7 @@
                 <td>{{ item.reorder_point }}</td>
                 <td>{{ currencySymbol }}{{ item.unit_cost.toFixed(2) }}</td>
                 <td><strong>{{ currencySymbol }}{{ (item.quantity_on_hand * item.unit_cost).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}</strong></td>
-                <td>{{ translateWarehouse(item.location) }}</td>
+                <td class="nowrap">{{ translateWarehouse(item.location) }}</td>
                 <td>
                   <span :class="['badge', getStockStatusClass(item)]">
                     {{ getStockStatus(item) }}
@@ -225,6 +225,11 @@ export default {
 </script>
 
 <style scoped>
+/* Keep warehouse locations (e.g. "Warehouse B-05") from breaking mid-word; the table scrolls inside its card */
+.table-container .nowrap {
+  white-space: nowrap;
+}
+
 /* Page header, card header/title and .loading/.error come from the global styles in App.vue */
 
 .card-header {
