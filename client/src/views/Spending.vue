@@ -616,6 +616,13 @@ export default {
   transform: scaleY(1.05);
 }
 
+/* No scaling hover effect for users who ask for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .revenue-bar:hover, .cost-bar:hover {
+    transform: none;
+  }
+}
+
 /* The chart scrolls horizontally inside its card on narrow screens instead of
    widening the page; the bar chart keeps a minimum width so 12 months stay legible. */
 .chart-container {
@@ -765,7 +772,7 @@ export default {
   height: 100%;
   background: var(--primary-500);
   border-radius: var(--radius-full);
-  transition: width 0.6s var(--ease);
+  transition: width var(--duration-slow) var(--ease);
 }
 
 .category-meta {

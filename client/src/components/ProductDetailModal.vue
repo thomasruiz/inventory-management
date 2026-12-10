@@ -232,7 +232,7 @@ const getStockBadgeClass = (stockLevel) => {
   transform: scale(0.95);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .modal-header,
   .modal-footer {
     padding-left: var(--space-4);
@@ -316,7 +316,7 @@ const getStockBadgeClass = (stockLevel) => {
   font-weight: var(--weight-medium);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   /* Let the status badge drop below the title instead of squeezing it into a narrow column */
   .product-header {
     flex-wrap: wrap;

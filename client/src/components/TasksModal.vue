@@ -346,7 +346,7 @@ export default {
   transform: scale(0.95);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .modal-header,
   .modal-footer {
     padding-left: var(--space-4);
@@ -557,7 +557,7 @@ label {
 .status-badge.upcoming { background: var(--info-bg); color: var(--info-fg); }
 .status-badge.completed { background: var(--success-bg); color: var(--success-fg); }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   /* Stack the add-task fields so priority / due date / button don't overflow at phone widths */
   .form-row {
     flex-direction: column;

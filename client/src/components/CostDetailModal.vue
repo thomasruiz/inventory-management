@@ -251,7 +251,7 @@ const close = () => {
   transform: scale(0.95);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .modal-header,
   .modal-footer {
     padding-left: var(--space-4);

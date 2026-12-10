@@ -291,7 +291,7 @@ export default {
 }
 
 /* Tablet and mobile: off-canvas drawer, always expanded */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   /* The footer holds only the collapse toggle (hidden here), so drop the empty bordered strip */
   .sidebar-footer {
     display: none;

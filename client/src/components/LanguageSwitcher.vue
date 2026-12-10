@@ -188,7 +188,7 @@ const selectLanguage = (locale) => {
 }
 
 /* Keep the 60px topbar within a phone width */
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .language-label {
     /* visually hidden (not display:none) so the button keeps its accessible name */
     position: absolute;

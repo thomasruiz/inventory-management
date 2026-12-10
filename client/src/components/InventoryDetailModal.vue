@@ -61,7 +61,7 @@
               <div class="info-item">
                 <div class="info-label">Units Remaining</div>
                 <div class="info-value">
-                  <span :style="{ color: inventoryItem.quantity_on_hand <= inventoryItem.reorder_point ? '#ef4444' : '#10b981' }">
+                  <span :style="{ color: inventoryItem.quantity_on_hand <= inventoryItem.reorder_point ? 'var(--danger-fg)' : 'var(--success-fg)' }">
                     {{ inventoryItem.quantity_on_hand - inventoryItem.reorder_point }} units
                   </span>
                 </div>
@@ -276,7 +276,7 @@ const getSummaryCardClass = () => {
   transform: scale(0.95);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .modal-header,
   .modal-footer {
     padding-left: var(--space-4);
@@ -410,7 +410,7 @@ const getSummaryCardClass = () => {
   font-weight: var(--weight-semibold);
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   /* Let the status badge drop below the title instead of squeezing it into a narrow column */
   .item-header {
     flex-wrap: wrap;

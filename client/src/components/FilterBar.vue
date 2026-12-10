@@ -106,16 +106,21 @@ export default {
 .filters-bar {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  padding: var(--space-3) var(--content-padding-x);
+  padding: var(--space-3) 0;
   position: sticky;
   top: var(--topbar-height);
   z-index: var(--z-sticky);
 }
 
+/* Same width cap and horizontal padding as .app-content so the first filter lines up with
+   the page title on wide screens; the bar background/border above stays full width. */
 .filters-container {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: var(--content-padding-x);
 }
 
 .filters-grid {
@@ -199,7 +204,7 @@ export default {
 }
 
 /* Phones: one horizontally scrollable row instead of a tall wrapped block */
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .filters-grid {
     flex-wrap: nowrap;
     overflow-x: auto;

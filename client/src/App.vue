@@ -302,17 +302,18 @@ export default {
   /* Motion */
   --duration-fast: 120ms;
   --duration-base: 200ms;
+  --duration-slow: 600ms; /* progress/bar fills */
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   :root { --content-padding-x: var(--space-6); }
 }
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   :root { --content-padding-x: var(--space-4); --content-padding-y: var(--space-4); --section-gap: var(--space-4); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --duration-fast: 0ms; --duration-base: 0ms; }
+  :root { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; }
 }
 
 * {
@@ -362,7 +363,7 @@ body {
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   /* The sidebar is position: fixed here, so the main column takes the whole row. */
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
@@ -650,16 +651,16 @@ td.numeric {
 }
 
 .btn-primary { background: var(--primary-600); color: #fff; }
-.btn-primary:hover { background: var(--primary-700); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-700); }
 .btn-secondary {
   background: var(--color-surface);
   color: var(--color-text);
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-xs);
 }
-.btn-secondary:hover { background: var(--gray-50); }
+.btn-secondary:hover:not(:disabled) { background: var(--gray-50); }
 .btn-ghost { background: transparent; color: var(--color-text-secondary); }
-.btn-ghost:hover { background: var(--gray-100); color: var(--color-text); }
+.btn-ghost:hover:not(:disabled) { background: var(--gray-100); color: var(--color-text); }
 .btn-sm { height: 32px; padding: 0 var(--space-3); font-size: var(--text-sm); }
 .btn-icon { width: 36px; padding: 0; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }

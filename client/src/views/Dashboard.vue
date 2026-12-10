@@ -761,7 +761,7 @@ export default {
 .kpi-grid > .kpi-card { grid-column: span 2; }
 .kpi-grid > .kpi-card:nth-child(n + 4) { grid-column: span 3; }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .kpi-grid > .kpi-card,
   .kpi-grid > .kpi-card:nth-child(n + 4) { grid-column: 1 / -1; }
   /* Single column: every card is full width, so the standard size fits */
@@ -821,7 +821,7 @@ export default {
   height: 100%;
   background: var(--primary-500);
   border-radius: var(--radius-full);
-  transition: width 0.6s var(--ease);
+  transition: width var(--duration-slow) var(--ease);
 }
 
 .kpi-progress.success {
@@ -1004,7 +1004,7 @@ export default {
   align-items: center;
   justify-content: flex-end;
   padding-right: var(--space-3);
-  transition: width 0.6s var(--ease);
+  transition: width var(--duration-slow) var(--ease);
 }
 
 .h-bar-value {
@@ -1014,7 +1014,7 @@ export default {
   white-space: nowrap;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639.98px) {
   .h-bar-label {
     width: 88px;
     min-width: 88px;
