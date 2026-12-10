@@ -25,6 +25,16 @@ class TestDemandEndpoints:
             assert "forecasted_demand" in forecast
             assert "trend" in forecast
             assert "period" in forecast
+            assert "unit_cost" in forecast
+            assert "lead_time_days" in forecast
+
+    def test_demand_forecast_cost_and_lead_time(self, client):
+        """Test that every forecast has a positive unit cost and lead time (needed for restocking)."""
+        data = client.get("/api/demand").json()
+
+        for forecast in data:
+            assert forecast["unit_cost"] > 0
+            assert forecast["lead_time_days"] > 0
 
     def test_demand_forecast_trends(self, client):
         """Test that demand forecasts have valid trend values."""

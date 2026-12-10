@@ -37,3 +37,9 @@ purchase_orders = load_json_file('purchase_orders.json')
 
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
+
+# Restocking orders submitted from the Restocking tab. Kept separate from `orders`
+# so they don't skew dashboard revenue/report totals, and starts empty on each
+# server start (no persistence by design). Only ever append/mutate in place:
+# main.py imports this list by reference, so reassigning the name would detach it.
+submitted_orders = []

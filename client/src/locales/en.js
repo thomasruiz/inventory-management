@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -110,6 +111,14 @@ export default {
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
     onTimeDelivery: 'On-Time Delivery',
+    submittedLoadError: 'Failed to load submitted orders',
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restocking orders have been submitted yet',
+    submittedTable: {
+      leadTime: 'Lead Time',
+      submitted: 'Submitted',
+      total: 'Total'
+    },
     itemsCount: '{count} items',
     quantity: 'Qty',
     table: {
@@ -127,6 +136,36 @@ export default {
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Get ranked restocking recommendations for a budget and place an order',
+    budgetTitle: 'Restocking Budget',
+    budget: 'Budget',
+    orderTotal: 'Order Total',
+    remaining: 'Remaining',
+    lineItems: 'Line Items',
+    recommendations: 'Recommendations',
+    sku: 'SKU',
+    item: 'Item',
+    quantity: 'Qty',
+    unitCost: 'Unit Cost',
+    lineTotal: 'Line Total',
+    leadTime: 'Lead Time (days)',
+    partial: 'Partial',
+    empty: 'No items fit within this budget',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    loadError: 'Failed to load recommendations',
+    orderError: 'Failed to place order',
+    confirmationTitle: 'Order Submitted',
+    orderNumber: 'Order Number',
+    total: 'Total',
+    leadTimeValue: '{count} days',
+    expectedDelivery: 'Expected Delivery',
+    viewOrders: 'View Orders'
   },
 
   // Finance/Spending
@@ -206,6 +245,7 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
+    submitted: 'Submitted',
     adequate: 'Adequate'
   },
 
