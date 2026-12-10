@@ -18,6 +18,10 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 
 ### Skills
 - **backend-api-test** skill: Use when writing or modifying tests in `tests/backend` directory with pytest and FastAPI TestClient
+- **saas-redesign** skill (`/saas-redesign`, manual only): Redesign the Vue 3 UI into a SaaS layout with a left sidebar, design tokens and consistent components
+
+### Git Workflow
+- Feature branches are **merged locally** (no pull request) into the branch checked out in the main checkout (currently `new_features`), **not** into `main`.
 
 ### MCP Tools
 - **ALWAYS use GitHub MCP tools** (`mcp__github__*`) for ALL GitHub operations
