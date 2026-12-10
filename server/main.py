@@ -99,6 +99,8 @@ class BacklogItem(BaseModel):
     order_id: str
     item_sku: str
     item_name: str
+    warehouse: str
+    category: str
     quantity_needed: int
     quantity_available: int
     days_delayed: int
@@ -332,11 +334,16 @@ def create_restock_order(request: CreateRestockOrderRequest):
     return order
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
-def get_backlog():
-    """Get backlog items with purchase order status"""
-    # Add has_purchase_order flag to each backlog item
+def get_backlog(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None
+):
+    """Get backlog items with purchase order status, optionally filtered by warehouse/category.
+
+    Like inventory, backlog has no time or order-status dimension, so month/status don't apply.
+    """
     result = []
-    for item in backlog_items:
+    for item in apply_filters(backlog_items, warehouse, category):
         item_dict = dict(item)
         # Check if this backlog item has a purchase order
         has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
@@ -362,7 +369,8 @@ def get_dashboard_summary(
     total_inventory_value = sum(item["quantity_on_hand"] * item["unit_cost"] for item in filtered_inventory)
     low_stock_items = len([item for item in filtered_inventory if item["quantity_on_hand"] <= item["reorder_point"]])
     pending_orders = len([order for order in filtered_orders if order["status"] in ["Processing", "Backordered"]])
-    total_backlog_items = len(backlog_items)
+    # Backlog has no month/status dimension; scope it by warehouse/category like inventory
+    total_backlog_items = len(apply_filters(backlog_items, warehouse, category))
 
     return {
         "total_inventory_value": round(total_inventory_value, 2),
