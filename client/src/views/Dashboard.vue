@@ -545,18 +545,10 @@ export default {
         .slice(0, 12)
     })
 
+    // Backlog is filtered server-side (warehouse/category). The old client-side
+    // SKU intersection with inventory emptied the list because backlog SKUs never exist in inventory.
     const allBacklogItems = ref([])
-
-    // Filter backlog based on inventory filters
-    const backlogItems = computed(() => {
-      if (selectedLocation.value === 'all' && selectedCategory.value === 'all') {
-        return allBacklogItems.value
-      }
-
-      // Get SKUs of items that match the filters
-      const validSkus = new Set(inventoryItems.value.map(item => item.sku))
-      return allBacklogItems.value.filter(b => validSkus.has(b.item_sku))
-    })
+    const backlogItems = allBacklogItems
 
     const loadData = async () => {
       try {
@@ -567,7 +559,7 @@ export default {
           api.getDashboardSummary(filters),
           api.getOrders(filters),
           api.getInventory(filters),
-          api.getBacklog()
+          api.getBacklog(filters)
         ])
 
         summary.value = summaryData

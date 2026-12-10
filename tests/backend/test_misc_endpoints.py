@@ -112,10 +112,52 @@ class TestBacklogEndpoints:
             assert "order_id" in backlog_item
             assert "item_sku" in backlog_item
             assert "item_name" in backlog_item
+            assert "warehouse" in backlog_item
+            assert "category" in backlog_item
             assert "quantity_needed" in backlog_item
             assert "quantity_available" in backlog_item
             assert "days_delayed" in backlog_item
             assert "priority" in backlog_item
+
+    def test_get_backlog_by_warehouse(self, client):
+        """Test filtering backlog items by warehouse."""
+        all_items = client.get("/api/backlog").json()
+        response = client.get("/api/backlog?warehouse=Tokyo")
+        assert response.status_code == 200
+
+        data = response.json()
+        assert len(data) > 0
+        assert len(data) < len(all_items)
+        for item in data:
+            assert item["warehouse"] == "Tokyo"
+
+    def test_get_backlog_by_category(self, client):
+        """Test filtering backlog items by category (case-insensitive, as sent by the filter bar)."""
+        response = client.get("/api/backlog?category=actuators")
+        assert response.status_code == 200
+
+        data = response.json()
+        assert len(data) > 0
+        for item in data:
+            assert item["category"].lower() == "actuators"
+
+    def test_get_backlog_multiple_filters(self, client):
+        """Test filtering backlog with warehouse and category combined."""
+        data = client.get("/api/backlog?warehouse=London&category=actuators").json()
+        for item in data:
+            assert item["warehouse"] == "London"
+            assert item["category"].lower() == "actuators"
+
+    def test_backlog_filter_no_match(self, client):
+        """Test that a filter matching nothing returns an empty list."""
+        assert client.get("/api/backlog?warehouse=Nowhere").json() == []
+
+    def test_dashboard_backlog_count_respects_filters(self, client):
+        """Test that the dashboard backlog count matches the filtered backlog endpoint."""
+        for params in ["", "warehouse=Tokyo", "category=actuators", "warehouse=London&category=sensors"]:
+            backlog = client.get(f"/api/backlog?{params}").json()
+            summary = client.get(f"/api/dashboard/summary?{params}").json()
+            assert summary["total_backlog_items"] == len(backlog), params
 
     def test_backlog_priority_values(self, client):
         """Test that backlog items have valid priority values."""

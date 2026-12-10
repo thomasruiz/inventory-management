@@ -99,6 +99,8 @@ class BacklogItem(BaseModel):
     order_id: str
     item_sku: str
     item_name: str
+    warehouse: str
+    category: str
     quantity_needed: int
     quantity_available: int
     days_delayed: int
@@ -332,11 +334,16 @@ def create_restock_order(request: CreateRestockOrderRequest):
     return order
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
-def get_backlog():
-    """Get backlog items with purchase order status"""
-    # Add has_purchase_order flag to each backlog item
+def get_backlog(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None
+):
+    """Get backlog items with purchase order status, optionally filtered by warehouse/category.
+
+    Like inventory, backlog has no time or order-status dimension, so month/status don't apply.
+    """
     result = []
-    for item in backlog_items:
+    for item in apply_filters(backlog_items, warehouse, category):
         item_dict = dict(item)
         # Check if this backlog item has a purchase order
         has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
@@ -362,7 +369,8 @@ def get_dashboard_summary(
     total_inventory_value = sum(item["quantity_on_hand"] * item["unit_cost"] for item in filtered_inventory)
     low_stock_items = len([item for item in filtered_inventory if item["quantity_on_hand"] <= item["reorder_point"]])
     pending_orders = len([order for order in filtered_orders if order["status"] in ["Processing", "Backordered"]])
-    total_backlog_items = len(backlog_items)
+    # Backlog has no month/status dimension; scope it by warehouse/category like inventory
+    total_backlog_items = len(apply_filters(backlog_items, warehouse, category))
 
     return {
         "total_inventory_value": round(total_inventory_value, 2),
@@ -392,81 +400,82 @@ def get_recent_transactions():
     """Get recent transactions"""
     return recent_transactions
 
+# Reverse lookup so quarter assignment shares one source of truth with filter_by_month
+MONTH_TO_QUARTER = {m: q for q, months in QUARTER_MAP.items() for m in months}
+
+def _filtered_orders(warehouse, category, status, month) -> list:
+    """Same filter semantics as /api/orders so Reports stays consistent with the filter bar."""
+    filtered = apply_filters(orders, warehouse, category, status)
+    return filter_by_month(filtered, month)
+
 @app.get("/api/reports/quarterly")
-def get_quarterly_reports():
-    """Get quarterly performance reports"""
-    # Calculate quarterly statistics from orders
+def get_quarterly_reports(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get quarterly performance reports with optional filtering"""
     quarters = {}
 
-    for order in orders:
-        order_date = order.get('order_date', '')
-        # Determine quarter
-        if '2025-01' in order_date or '2025-02' in order_date or '2025-03' in order_date:
-            quarter = 'Q1-2025'
-        elif '2025-04' in order_date or '2025-05' in order_date or '2025-06' in order_date:
-            quarter = 'Q2-2025'
-        elif '2025-07' in order_date or '2025-08' in order_date or '2025-09' in order_date:
-            quarter = 'Q3-2025'
-        elif '2025-10' in order_date or '2025-11' in order_date or '2025-12' in order_date:
-            quarter = 'Q4-2025'
-        else:
+    for order in _filtered_orders(warehouse, category, status, month):
+        quarter = MONTH_TO_QUARTER.get(order.get('order_date', '')[:7])
+        if quarter is None:
             continue
 
-        if quarter not in quarters:
-            quarters[quarter] = {
-                'quarter': quarter,
-                'total_orders': 0,
-                'total_revenue': 0,
-                'delivered_orders': 0,
-                'avg_order_value': 0
-            }
-
-        quarters[quarter]['total_orders'] += 1
-        quarters[quarter]['total_revenue'] += order.get('total_value', 0)
+        data = quarters.setdefault(quarter, {
+            'quarter': quarter,
+            'total_orders': 0,
+            'total_revenue': 0,
+            'delivered_orders': 0,
+        })
+        data['total_orders'] += 1
+        data['total_revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            quarters[quarter]['delivered_orders'] += 1
+            data['delivered_orders'] += 1
 
-    # Calculate averages and fulfillment rate
     result = []
-    for q, data in quarters.items():
-        if data['total_orders'] > 0:
-            data['avg_order_value'] = round(data['total_revenue'] / data['total_orders'], 2)
-            data['fulfillment_rate'] = round((data['delivered_orders'] / data['total_orders']) * 100, 1)
+    for data in quarters.values():
+        # total_orders is always >= 1 here: a quarter only exists once an order lands in it
+        data['avg_order_value'] = round(data['total_revenue'] / data['total_orders'], 2)
+        data['fulfillment_rate'] = round((data['delivered_orders'] / data['total_orders']) * 100, 1)
+        # Round after averaging so float summation noise never reaches the client
+        data['total_revenue'] = round(data['total_revenue'], 2)
         result.append(data)
 
-    # Sort by quarter
     result.sort(key=lambda x: x['quarter'])
     return result
 
 @app.get("/api/reports/monthly-trends")
-def get_monthly_trends():
-    """Get month-over-month trends"""
+def get_monthly_trends(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get month-over-month trends with optional filtering"""
     months = {}
 
-    for order in orders:
+    for order in _filtered_orders(warehouse, category, status, month):
         order_date = order.get('order_date', '')
         if not order_date:
             continue
 
-        # Extract month (format: YYYY-MM-DD)
-        month = order_date[:7]  # Gets YYYY-MM
-
-        if month not in months:
-            months[month] = {
-                'month': month,
-                'order_count': 0,
-                'revenue': 0,
-                'delivered_count': 0
-            }
-
-        months[month]['order_count'] += 1
-        months[month]['revenue'] += order.get('total_value', 0)
+        key = order_date[:7]  # YYYY-MM
+        data = months.setdefault(key, {
+            'month': key,
+            'order_count': 0,
+            'revenue': 0,
+            'delivered_count': 0
+        })
+        data['order_count'] += 1
+        data['revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            months[month]['delivered_count'] += 1
+            data['delivered_count'] += 1
 
-    # Convert to list and sort
-    result = list(months.values())
-    result.sort(key=lambda x: x['month'])
+    result = sorted(months.values(), key=lambda x: x['month'])
+    for data in result:
+        data['revenue'] = round(data['revenue'], 2)
     return result
 
 if __name__ == "__main__":

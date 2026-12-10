@@ -56,7 +56,9 @@ npm install && npm run dev
 - `GET /api/inventory` - Filters: warehouse, category
 - `GET /api/orders` - Filters: warehouse, category, status, month
 - `GET /api/dashboard/summary` - All filters
-- `GET /api/demand`, `/api/backlog` - No filters
+- `GET /api/backlog` - Filters: warehouse, category (no time/status dimension, like inventory)
+- `GET /api/demand` - No filters
+- `GET /api/reports/quarterly`, `/api/reports/monthly-trends` - All filters (same semantics as `/api/orders`)
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
 - `GET /api/restocking/recommendations?budget=` - Budget-constrained restock picks from the demand forecast
 - `GET|POST /api/restocking/orders` - Submitted restocking orders (in-memory only, separate from `orders`, reset on restart)
