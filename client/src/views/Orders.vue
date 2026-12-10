@@ -274,6 +274,12 @@ export default {
   width: 110px;
 }
 
+/* Let long uppercase headers wrap inside their fixed-width columns instead of
+   overflowing into the neighbouring header cell (global th is white-space: nowrap) */
+.table-container th {
+  white-space: normal;
+}
+
 /* Items details styling */
 .items-details {
   position: relative;
