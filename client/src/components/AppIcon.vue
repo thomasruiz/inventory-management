@@ -28,7 +28,8 @@ const PATHS = {
   fileText: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6',
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   close: 'M6 6l12 12 M18 6L6 18',
-  chevronsLeft: 'M11 17l-5-5 5-5 M18 17l-5-5 5-5'
+  chevronsLeft: 'M11 17l-5-5 5-5 M18 17l-5-5 5-5',
+  refresh: 'M20 12a8 8 0 0 0-14-5.3L4 9 M4 4v5h5 M4 12a8 8 0 0 0 14 5.3L20 15 M20 20v-5h-5'
 }
 
 export default {

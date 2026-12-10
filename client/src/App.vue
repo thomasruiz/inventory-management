@@ -92,6 +92,7 @@ export default {
           { to: '/orders', label: t('nav.orders'), icon: 'clipboard' },
           { to: '/spending', label: t('nav.finance'), icon: 'wallet' },
           { to: '/demand', label: t('nav.demandForecast'), icon: 'trendingUp' },
+          { to: '/restocking', label: t('nav.restocking'), icon: 'refresh' },
           { to: '/reports', label: t('nav.reports'), icon: 'fileText' }
         ]
       }

@@ -21,7 +21,7 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 - **saas-redesign** skill (`/saas-redesign`, manual only): Redesign the Vue 3 UI into a SaaS layout with a left sidebar, design tokens and consistent components
 
 ### Git Workflow
-- Feature branches are **merged locally** (no pull request) into the branch checked out in the main checkout (currently `new_features`), **not** into `main`.
+- Work on a feature branch in a worktree, then open a GitHub **pull request into `new_features`** (not `main`). Do not merge locally.
 
 ### MCP Tools
 - **ALWAYS use GitHub MCP tools** (`mcp__github__*`) for ALL GitHub operations
@@ -58,6 +58,8 @@ npm install && npm run dev
 - `GET /api/dashboard/summary` - All filters
 - `GET /api/demand`, `/api/backlog` - No filters
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
+- `GET /api/restocking/recommendations?budget=` - Budget-constrained restock picks from the demand forecast
+- `GET|POST /api/restocking/orders` - Submitted restocking orders (in-memory only, separate from `orders`, reset on restart)
 
 ## Common Issues
 1. Use unique keys in v-for (not `index`) - use `sku`, `month`, etc.
