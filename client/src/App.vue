@@ -392,8 +392,10 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .topbar-menu,
-  .topbar-brand {
+  /* Scoped under .topbar for extra specificity: the menu button also has .btn,
+     whose display: inline-flex is declared later in this file and would win otherwise. */
+  .topbar .topbar-menu,
+  .topbar .topbar-brand {
     display: none;
   }
 }
