@@ -24,6 +24,15 @@ watch(collapsed, (value) => {
   }
 })
 
+// The drawer only exists below 1024px. If the window widens past that while it is open,
+// mobileOpen would stay true: the hidden menu button keeps aria-expanded="true" and the
+// drawer pops open again on the way back down. Close it when we enter the desktop layout.
+if (typeof window !== 'undefined' && window.matchMedia) {
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+    if (event.matches) mobileOpen.value = false
+  })
+}
+
 export function useSidebar() {
   const toggleCollapsed = () => {
     collapsed.value = !collapsed.value
