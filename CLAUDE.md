@@ -21,16 +21,13 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 - **saas-redesign** skill (`/saas-redesign`, manual only): Redesign the Vue 3 UI into a SaaS layout with a left sidebar, design tokens and consistent components
 
 ### Git Workflow
-- Feature branches are **merged locally** (no pull request) into the branch checked out in the main checkout (currently `new_features`), **not** into `main`.
+- Work on a feature branch in a worktree, then open a GitHub **pull request into `new_features`** (not `main`). Do not merge locally.
 
 ### MCP Tools
 - **ALWAYS use GitHub MCP tools** (`mcp__github__*`) for ALL GitHub operations
   - Exception: Local branches only - use `git checkout -b` instead of `mcp__github__create_branch`
 - **ALWAYS use Playwright MCP tools** (`mcp__playwright__*`) for browser testing
   - Test against: `http://localhost:3000` (frontend), `http://localhost:8001` (API)
-
-## Git Workflow
-- Work on a feature branch in a worktree; branches are merged into `main` via GitHub pull request (not merged locally).
 
 ## Stack
 - **Frontend**: Vue 3 + Composition API + Vite (port 3000)
