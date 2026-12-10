@@ -97,7 +97,8 @@ const selectLanguage = (locale) => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
+  height: 36px;
+  padding: 0 0.625rem;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -179,5 +180,18 @@ const selectLanguage = (locale) => {
 .check-icon {
   color: #2563eb;
   flex-shrink: 0;
+}
+
+/* Keep the 60px topbar within a phone width */
+@media (max-width: 639px) {
+  .language-label {
+    /* visually hidden (not display:none) so the button keeps its accessible name */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 </style>

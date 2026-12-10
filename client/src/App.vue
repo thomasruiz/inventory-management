@@ -1,42 +1,40 @@
 <template>
-  <div class="app">
-    <header class="top-nav">
-      <div class="nav-container">
-        <div class="logo">
-          <h1>{{ t('nav.companyName') }}</h1>
-          <span class="subtitle">{{ t('nav.subtitle') }}</span>
+  <div class="app-shell" :class="{ 'is-collapsed': collapsed }">
+    <AppSidebar
+      :brand="t('nav.companyName')"
+      :tagline="t('nav.subtitle')"
+      :sections="navSections"
+      :labels="sidebarLabels"
+    />
+
+    <div class="app-main">
+      <header class="topbar">
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon topbar-menu"
+          aria-controls="app-sidebar"
+          :aria-expanded="String(mobileOpen)"
+          :aria-label="t('nav.openNavigation')"
+          @click="openMobile"
+        >
+          <AppIcon name="menu" />
+        </button>
+        <span class="topbar-brand">{{ t('nav.companyName') }}</span>
+        <div class="topbar-end">
+          <LanguageSwitcher />
+          <ProfileMenu
+            @show-profile-details="showProfileDetails = true"
+            @show-tasks="showTasks = true"
+          />
         </div>
-        <nav class="nav-tabs">
-          <router-link to="/" :class="{ active: $route.path === '/' }">
-            {{ t('nav.overview') }}
-          </router-link>
-          <router-link to="/inventory" :class="{ active: $route.path === '/inventory' }">
-            {{ t('nav.inventory') }}
-          </router-link>
-          <router-link to="/orders" :class="{ active: $route.path === '/orders' }">
-            {{ t('nav.orders') }}
-          </router-link>
-          <router-link to="/spending" :class="{ active: $route.path === '/spending' }">
-            {{ t('nav.finance') }}
-          </router-link>
-          <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
-            {{ t('nav.demandForecast') }}
-          </router-link>
-          <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
-            Reports
-          </router-link>
-        </nav>
-        <LanguageSwitcher />
-        <ProfileMenu
-          @show-profile-details="showProfileDetails = true"
-          @show-tasks="showTasks = true"
-        />
-      </div>
-    </header>
-    <FilterBar />
-    <main class="main-content">
-      <router-view />
-    </main>
+      </header>
+
+      <FilterBar />
+
+      <main id="main-content" class="app-content">
+        <router-view />
+      </main>
+    </div>
 
     <ProfileDetailsModal
       :is-open="showProfileDetails"
@@ -64,6 +62,9 @@ import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
 import TasksModal from './components/TasksModal.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
+import AppSidebar from './components/AppSidebar.vue'
+import AppIcon from './components/AppIcon.vue'
+import { useSidebar } from './composables/useSidebar'
 
 export default {
   name: 'App',
@@ -72,11 +73,35 @@ export default {
     ProfileMenu,
     ProfileDetailsModal,
     TasksModal,
-    LanguageSwitcher
+    LanguageSwitcher,
+    AppSidebar,
+    AppIcon
   },
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { collapsed, mobileOpen, openMobile } = useSidebar()
+
+    // computed so labels follow locale switches
+    const navSections = computed(() => [
+      {
+        label: '',
+        items: [
+          { to: '/', label: t('nav.overview'), icon: 'dashboard' },
+          { to: '/inventory', label: t('nav.inventory'), icon: 'box' },
+          { to: '/orders', label: t('nav.orders'), icon: 'clipboard' },
+          { to: '/spending', label: t('nav.finance'), icon: 'wallet' },
+          { to: '/demand', label: t('nav.demandForecast'), icon: 'trendingUp' },
+          { to: '/reports', label: t('nav.reports'), icon: 'fileText' }
+        ]
+      }
+    ])
+
+    const sidebarLabels = computed(() => ({
+      nav: t('nav.mainNavigation'),
+      collapse: t('nav.collapseSidebar'),
+      expand: t('nav.expandSidebar')
+    }))
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -150,6 +175,11 @@ export default {
 
     return {
       t,
+      collapsed,
+      mobileOpen,
+      openMobile,
+      navSections,
+      sidebarLabels,
       showProfileDetails,
       showTasks,
       tasks,
@@ -300,102 +330,79 @@ body {
 /* Numbers in tables and stats line up */
 .stat-value, td.numeric, .tabular { font-variant-numeric: tabular-nums; }
 
-.app {
+/* ===== App shell =====
+   .app-shell, .app-main and .app-content must not create stacking contexts
+   (no z-index/transform/filter) or modals inside views get trapped under the sidebar. */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  transition: grid-template-columns var(--duration-base) var(--ease);
+}
+
+@media (min-width: 1024px) {
+  .app-shell.is-collapsed {
+    --sidebar-width: var(--sidebar-width-collapsed);
+  }
+}
+
+@media (max-width: 1023px) {
+  /* The sidebar is position: fixed here, so the main column takes the whole row. */
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app-main {
+  /* min-width: 0 stops wide tables from forcing horizontal page scroll. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
 }
 
-.top-nav {
-  background: var(--color-surface);
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+.topbar {
   position: sticky;
   top: 0;
-  z-index: 100;
-}
-
-.nav-container {
-  max-width: 1600px;
-  margin: 0 auto;
+  z-index: var(--z-topbar);
+  height: var(--topbar-height);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  padding: 0 2rem;
-  height: 70px;
+  gap: var(--space-3);
+  padding: 0 var(--content-padding-x);
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.nav-container > .nav-tabs {
+.topbar-brand {
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-end {
   margin-left: auto;
-  margin-right: 1rem;
-}
-
-.nav-container > .language-switcher {
-  margin-right: 1rem;
-}
-
-.logo {
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.logo h1 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
+@media (min-width: 1024px) {
+  .topbar-menu,
+  .topbar-brand {
+    display: none;
+  }
 }
 
-.subtitle {
-  font-size: 0.813rem;
-  color: #64748b;
-  font-weight: 400;
-  padding-left: 0.75rem;
-  border-left: 1px solid #e2e8f0;
-}
-
-.nav-tabs {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.nav-tabs a {
-  padding: 0.625rem 1.25rem;
-  color: #64748b;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 0.938rem;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.nav-tabs a:hover {
-  color: #0f172a;
-  background: #f1f5f9;
-}
-
-.nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
-}
-
-.nav-tabs a.active::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #2563eb;
-}
-
-.main-content {
-  flex: 1;
-  max-width: 1600px;
+.app-content {
   width: 100%;
+  max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: 1.5rem 2rem;
+  padding: var(--content-padding-y) var(--content-padding-x) var(--space-12);
 }
 
 /* ===== Page header ===== */
