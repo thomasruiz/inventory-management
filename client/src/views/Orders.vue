@@ -349,13 +349,9 @@ export default {
   color: var(--color-text-muted);
 }
 
-.submitted-card {
-  margin-top: 1.5rem;
-}
-
 .empty-state {
-  padding: 2rem;
+  padding: var(--space-8);
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 </style>

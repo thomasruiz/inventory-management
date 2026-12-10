@@ -164,7 +164,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
           <h3 class="card-title">{{ t('restocking.recommendations') }} ({{ items.length }})</h3>
           <button
             type="button"
-            class="po-button create"
+            class="btn btn-primary btn-sm"
             :disabled="items.length === 0 || loading || submitting || !!confirmation"
             @click="placeOrder"
           >
@@ -233,94 +233,86 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 
 <style scoped>
 .budget-value {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
 }
 
 .slider-wrap {
-  padding: 0.5rem 0 0.25rem;
+  padding: var(--space-2) 0 var(--space-1);
 }
 
 .budget-slider {
   width: 100%;
-  accent-color: #3b82f6;
+  accent-color: var(--primary-600);
 }
 
 .slider-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Header holds the title and the Place Order button; let it wrap on narrow cards */
+.card-header {
+  flex-wrap: wrap;
+}
+
+/* Six columns need room: below this width the table scrolls inside its card instead of wrapping SKUs */
+.table-container table {
+  min-width: 640px;
 }
 
 .empty-state {
-  padding: 2rem;
+  padding: var(--space-8);
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .confirmation {
-  margin: 0 0 1rem;
-  padding: 1rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  background: var(--success-bg);
+  border: 1px solid var(--success-solid);
+  border-radius: var(--radius-md);
 }
 
 .confirmation h4 {
-  margin: 0 0 0.75rem;
-  color: #0f172a;
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--success-fg);
 }
 
 .confirmation dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 0.75rem;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
 }
 
 .confirmation dt {
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .confirmation dd {
-  margin: 0.125rem 0 0;
-  font-weight: 600;
-  color: #0f172a;
+  margin: var(--space-1) 0 0;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 .orders-link {
-  color: #3b82f6;
-  font-weight: 500;
+  color: var(--primary-600);
+  font-weight: var(--weight-medium);
 }
 
-.po-button {
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.813rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.po-button.create {
-  background: #3b82f6;
-  color: white;
-}
-
-.po-button.create:hover:not(:disabled) {
-  background: #2563eb;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
-}
-
-.po-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.orders-link:hover {
+  color: var(--primary-700);
+  text-decoration: underline;
 }
 </style>
