@@ -1,6 +1,7 @@
 export default {
   // Navigation
   nav: {
+    skipToContent: 'Skip to main content',
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',

@@ -1,5 +1,7 @@
 <template>
   <div class="app-shell" :class="{ 'is-collapsed': collapsed }">
+    <a href="#main-content" class="skip-link" :inert="mobileOpen || undefined" @click.prevent="skipToContent">{{ t('nav.skipToContent') }}</a>
+
     <AppSidebar
       :brand="t('nav.companyName')"
       :tagline="t('nav.subtitle')"
@@ -7,7 +9,8 @@
       :labels="sidebarLabels"
     />
 
-    <div class="app-main">
+    <!-- inert while the drawer is open: keeps Tab and screen readers inside the drawer -->
+    <div class="app-main" :inert="mobileOpen || undefined">
       <header class="topbar">
         <button
           type="button"
@@ -31,7 +34,7 @@
 
       <FilterBar />
 
-      <main id="main-content" class="app-content">
+      <main id="main-content" class="app-content" tabindex="-1">
         <router-view />
       </main>
     </div>
@@ -174,7 +177,13 @@ export default {
 
     onMounted(loadTasks)
 
+    // Plain href="#main-content" would be rewritten by the router's history mode, so focus directly.
+    const skipToContent = () => {
+      document.getElementById('main-content')?.focus()
+    }
+
     return {
+      skipToContent,
       t,
       collapsed,
       mobileOpen,
@@ -404,6 +413,32 @@ body {
   .topbar .topbar-brand {
     display: none;
   }
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  /* Above the drawer (60) when focused, below the modals/overlays (1000) */
+  z-index: 70;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  color: var(--primary-700);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Focus target for the skip link and post-navigation focus; not an interactive control */
+.app-content:focus {
+  outline: none;
 }
 
 .app-content {

@@ -1,7 +1,7 @@
 <template>
   <div class="backlog">
     <div class="page-header">
-      <h2>Backlog Management</h2>
+      <h1>Backlog Management</h1>
       <p>Track and resolve inventory shortages</p>
     </div>
 

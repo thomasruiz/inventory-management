@@ -109,7 +109,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 <template>
   <div class="restocking">
     <div class="page-header">
-      <h2>{{ t('restocking.title') }}</h2>
+      <h1>{{ t('restocking.title') }}</h1>
       <p>{{ t('restocking.description') }}</p>
     </div>
 

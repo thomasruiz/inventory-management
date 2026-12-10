@@ -6,7 +6,7 @@
   >
     <div class="sidebar-header">
       <!-- aria-current-value="false": the Overview nav item already carries aria-current="page" -->
-      <router-link to="/" class="brand" aria-current-value="false" :title="collapsed ? brand : undefined">
+      <router-link to="/" class="brand" aria-current-value="false" :aria-label="brand" :title="collapsed ? brand : undefined">
         <span class="brand-mark" aria-hidden="true">{{ brand.charAt(0) }}</span>
         <span class="brand-text">
           <span class="brand-name">{{ brand }}</span>
@@ -79,8 +79,16 @@ export default {
     const { collapsed, mobileOpen, toggleCollapsed, closeMobile } = useSidebar()
     const navEl = ref(null)
 
-    // Navigating from the drawer closes it; focus stays on the new page, not the menu button.
-    watch(() => route.fullPath, () => closeMobile({ restoreFocus: false }))
+    // Navigating from the drawer closes it. The drawer (which held focus) then hides and focus
+    // would fall to <body>, so move it to the new page's main region. Only do this when the
+    // drawer was open: normal desktop navigation must not steal focus.
+    watch(() => route.fullPath, async () => {
+      const wasOpen = mobileOpen.value
+      closeMobile({ restoreFocus: false })
+      if (!wasOpen) return
+      await nextTick()
+      document.getElementById('main-content')?.focus({ preventScroll: true })
+    })
 
     watch(mobileOpen, async (open) => {
       if (!open) return

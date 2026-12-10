@@ -1,7 +1,7 @@
 <template>
   <div class="reports">
     <div class="page-header">
-      <h2>Performance Reports</h2>
+      <h1>Performance Reports</h1>
       <p>View quarterly performance metrics and monthly trends</p>
     </div>
 

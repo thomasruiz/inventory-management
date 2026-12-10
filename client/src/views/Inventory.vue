@@ -1,7 +1,7 @@
 <template>
   <div class="inventory">
     <div class="page-header">
-      <h2>{{ t('inventory.title') }}</h2>
+      <h1>{{ t('inventory.title') }}</h1>
       <p>{{ t('inventory.description') }}</p>
     </div>
 
