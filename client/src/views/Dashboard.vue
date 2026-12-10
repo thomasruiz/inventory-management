@@ -749,8 +749,23 @@ export default {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  /* Deliberate 3+2 layout (6 tracks; see spans below) instead of auto-fit, which
+     squeezed 5 cards onto one row at desktop widths and clipped wide currency values. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-4);
+  /* cqi below is relative to this grid. One shared value size for all five cards keeps the
+     row visually consistent; it is derived from the narrowest (1/3-width) card. */
+  container-type: inline-size;
+}
+
+.kpi-grid > .kpi-card { grid-column: span 2; }
+.kpi-grid > .kpi-card:nth-child(n + 4) { grid-column: span 3; }
+
+@media (max-width: 639px) {
+  .kpi-grid > .kpi-card,
+  .kpi-grid > .kpi-card:nth-child(n + 4) { grid-column: 1 / -1; }
+  /* Single column: every card is full width, so the standard size fits */
+  .kpi-grid .kpi-value { font-size: var(--text-2xl); }
 }
 
 .kpi-card {
@@ -775,7 +790,10 @@ export default {
 }
 
 .kpi-value {
-  font-size: var(--text-2xl);
+  /* The widest value (~7.6em, e.g. a 10-digit yen amount) must fit one line inside a
+     1/3-width card: ((grid - 2 gaps) / 3 - 40px padding) / 7.8em. Capped at the stat size. */
+  font-size: clamp(1.125rem, calc((100cqi - 152px) / 23.4), var(--text-2xl));
+  white-space: nowrap;
   font-weight: var(--weight-semibold);
   color: var(--color-text);
   margin-bottom: var(--space-2);
